@@ -273,6 +273,14 @@ audit_repo() {
   echo
 }
 
+# An explicit checkout can have a .git file (submodule or linked worktree).
+# Resolve it directly instead of looking for a .git directory beneath it.
+if [[ -f "$ROOT/.git" ]]; then
+  repo=$(git -C "$ROOT" rev-parse --show-toplevel)
+  ( audit_repo "$repo" )
+  exit
+fi
+
 while IFS= read -r gitdir; do
   repo=$(dirname "$gitdir")
   # Resolve to an absolute path before auditing. audit_repo cd's into the repo
