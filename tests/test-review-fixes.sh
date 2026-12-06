@@ -124,6 +124,18 @@ else
   bad "no content-merged bucket to check: $out"
 fi
 
+echo "=== 10. an explicit submodule checkout lists its idle worktree ==="
+T5="$SCRATCH/submodule"; mkdir -p "$T5"
+git -C "$T5" init -q -b main
+git -C "$T5" -c protocol.file.allow=always submodule add -q "$T3/r1" 'skill checkout'
+git -C "$T5/skill checkout" worktree add -qb idle "$T5/idle checkout"
+out=$(WORKTREE_AUDIT_INFLIGHT_SECS=0 bash "$BIN/audit-worktrees.sh" --no-content "$T5/skill checkout")
+[[ "$out" == *"(worktree: $T5/idle checkout)"* ]] \
+  && ok "explicit submodule audited" || bad "idle submodule worktree absent: $out"
+out=$(WORKTREE_AUDIT_INFLIGHT_SECS=0 bash "$BIN/audit-worktrees.sh" --no-content "$T5/idle checkout")
+[[ "$out" == *"(worktree: $T5/idle checkout)"* ]] \
+  && ok "explicit linked checkout audited" || bad "linked checkout absent: $out"
+
 echo
 echo "=== $pass passed, $fail failed ==="
 [ "$fail" -eq 0 ]
